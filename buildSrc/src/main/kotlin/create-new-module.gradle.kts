@@ -2,7 +2,8 @@ import java.util.*
 
 
 tasks.register("newModule") {
-	group = "Advent of Code"
+    description = "Create a new module for a AOC challenge"
+    group = "Advent of Code"
 
 	val moduleName: String by project
 	val lang: String by project

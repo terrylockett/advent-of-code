@@ -115,6 +115,12 @@ val downloadPuzzleInputTask: TaskProvider<Task> = tasks.register("downloadPuzzle
     }
 }
 
-tasks.getByName("processResources"){
-    dependsOn(downloadPuzzleInputTask)
+val isSubmoduleTask = gradle.startParameter.taskNames.any {
+    it.startsWith("${project.path}:")
+}
+
+if (isSubmoduleTask) {
+    tasks.named("processResources") {
+        dependsOn(downloadPuzzleInputTask)
+    }
 }

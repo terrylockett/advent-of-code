@@ -35,7 +35,7 @@ AOC_TOKEN=abc123
 `./gradlew 2023:day01:spotlessApply`
 
 #### Test
-`./gradlew 2023:day01test`
+`./gradlew 2023:day01:test`
 
 #### Benchmark
 `./gradlew 2024:day03:jmh`
