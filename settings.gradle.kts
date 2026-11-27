@@ -4,6 +4,7 @@ include("common")
 project(":common").projectDir = File("$rootDir/src/common")
 
 includeSubprojects("2015")
+includeSubprojects("2021")
 includeSubprojects("2022")
 includeSubprojects("2023")
 includeSubprojects("2024")
