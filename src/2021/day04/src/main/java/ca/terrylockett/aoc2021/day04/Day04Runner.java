@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 public class Day04Runner {
 
@@ -16,14 +15,14 @@ public class Day04Runner {
 		String input = PuzzleInput.getInput(INPUT_FILE_NAME).orElseThrow();
 
 		System.out.println("2021 day04 part1: " + part01(input));
-		//System.out.println("2021 day04 part2: " + part2(input));
+		System.out.println("2021 day04 part2: " + part02(input));
 	}
 
 	static Integer part01(String input) throws Exception {
 		List<Integer> drawNumbers = getDrawNumbers(input);
 		List<BingoCard> cards = parseBingCards(input);
 
-		for (Integer numberPlayed: drawNumbers) {
+		for (Integer numberPlayed : drawNumbers) {
 			for (BingoCard card : cards) {
 				Optional<Integer> result = card.playNumber(numberPlayed);
 				if (result.isPresent()) {
@@ -34,11 +33,34 @@ public class Day04Runner {
 		throw new Exception("Didnt find value!!! omg panic");
 	}
 
+	static Integer part02(String input) throws Exception {
+		List<Integer> drawNumbers = getDrawNumbers(input);
+		List<BingoCard> cards = parseBingCards(input);
+
+		for (Integer numberPlayed : drawNumbers) {
+			int winnerScore = 0;
+			for (BingoCard card : cards) {
+				if (card.isComplete()) {
+					continue;
+				}
+				Optional<Integer> result = card.playNumber(numberPlayed);
+				if (result.isPresent()) {
+					winnerScore = result.get();
+				}
+			}
+			if (winnerScore != 0) {
+				if (cards.stream().allMatch(BingoCard::isComplete)) {
+					return winnerScore;
+				}
+			}
+		}
+		throw new Exception("Didnt find value!!! omg panic");
+	}
+
 	static List<Integer> getDrawNumbers(String input) {
 		String topLine = input.lines().findFirst().orElseThrow();
-		return Arrays.stream(topLine.split(","))
-				.map(String::trim)          // Remove extra spaces
-				.map(Integer::valueOf)      // Convert to Integer object
+		return Arrays.stream(topLine.split(",")).map(String::trim) // Remove extra spaces
+				.map(Integer::valueOf) // Convert to Integer object
 				.toList();
 	}
 
@@ -47,7 +69,7 @@ public class Day04Runner {
 		List<String> lines = input.lines().toList();
 
 		var builder = new BingoCard.BingoCardBuilder();
-		for (int i=2; i< lines.size(); i++) {
+		for (int i = 2; i < lines.size(); i++) {
 			String line = lines.get(i).trim();
 			if (line.isEmpty()) {
 				bingoCards.add(builder.Build());
@@ -60,7 +82,7 @@ public class Day04Runner {
 			var row = Arrays.stream(tokens).map(Integer::parseInt).toArray(Integer[]::new);
 			builder.addRow(row);
 		}
-		bingoCards.add(builder.Build());//final one
+		bingoCards.add(builder.Build());// final one
 
 		return bingoCards;
 	}

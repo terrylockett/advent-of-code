@@ -25,10 +25,15 @@ class TestDay04 {
 		assertEquals(4512, Day04Runner.part01(testInput));
 	}
 
+	@Test
+	void testDay04part2() throws Exception {
+		assertEquals(1924, Day04Runner.part02(testInput));
+	}
 
 	@Test
 	void testParseDrawNumbers() {
-		List<Integer> exp = List.of( 7,4,9,5,11,17,23,2,0,14,21,24,10,16,13,6,15,25,12,22,18,20,8,19,3,26,1);
+		List<Integer> exp = List.of(7, 4, 9, 5, 11, 17, 23, 2, 0, 14, 21, 24, 10, 16, 13, 6, 15, 25, 12, 22, 18, 20, 8,
+				19, 3, 26, 1);
 		List<Integer> nums = Day04Runner.getDrawNumbers(testInput);
 		assertEquals(27, nums.size());
 
