@@ -18,7 +18,12 @@ class TestDay13 {
 	}
 
 	@Test
-	void testDay13part1() {
+	void testDay13part1() throws Exception {
 		assertEquals(330, Day13Runner.part1(testInput));
 	}
+
+	// @Test
+	// void testDay13part2() {
+	// assertEquals(330, Day13Runner.part1(testInput));
+	// }
 }

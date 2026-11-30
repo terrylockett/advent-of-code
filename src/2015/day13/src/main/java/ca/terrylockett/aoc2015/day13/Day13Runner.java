@@ -1,6 +1,7 @@
 package ca.terrylockett.aoc2015.day13;
 
 import ca.terrylockett.aoccommon.input.PuzzleInput;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -18,48 +19,45 @@ public class Day13Runner {
 		String input = PuzzleInput.getInput(INPUT_FILE_NAME).orElseThrow();
 
 		System.out.println("2015 day13 part1: " + part1(input));
-		//System.out.println("2015 day13 part2: " + part2(input));
+		System.out.println("2015 day13 part2: " + part2(input));
 	}
 
-	static int part1(String input) {
+	static int part1(String input) throws Exception {
 		List<String> names = getNames(input);
-		int[][] neighborWeights = new int[names.size()][names.size()];
+		int[][] neighborWeights = createNeighborWeights(input, names);
+		List<List<String>> arrangements = createArrangements(names);
 
-		for (var line: input.lines().toList()) {
-			Matcher m = PAT.matcher(line);
-			m.find();
+		return getLowestScore(arrangements, names, neighborWeights);
+	}
 
-			String sourceName = m.group(1);
-			int mul = m.group(2).equals("gain") ? 1 : -1;
-			int amount = Integer.parseInt(m.group(3));
-			String targetName = m.group(4);
+	static int part2(String input) throws Exception {
+		List<String> names = getNames(input);
+		names.add("terrold"); // I got invited to the party!
+		int[][] neighborWeights = createNeighborWeights(input, names);
+		List<List<String>> arrangements = createArrangements(names);
 
-			neighborWeights[names.indexOf(sourceName)][names.indexOf(targetName)] = amount * mul;
-		}
+		return getLowestScore(arrangements, names, neighborWeights);
+	}
 
-		List<List<String>> arrangements = new ArrayList<>();
-		List<String> remaining = new ArrayList<>(names.subList(1, names.size()));
-		generate(remaining, 0, arrangements, names.getFirst());
-
-		System.out.println(arrangements.size());
-
+	private static int getLowestScore(List<List<String>> arrangements, List<String> names, int[][] neighborWeights) {
 		int lowestScore = Integer.MIN_VALUE;
-		for (var arrangement : arrangements) {
-			int score =0;
-			for (String name: arrangement) {
+		for (List<String> arrangement : arrangements) {
+			int score = 0;
+			for (String name : arrangement) {
 				int arrgIdx = arrangement.indexOf(name);
-				int idx = names.indexOf(name);
 
-				int arrgPrevIdx = (arrgIdx-1);
-				if (arrgPrevIdx<0) { arrgPrevIdx = names.size()-1;}
+				int arrgPrevIdx = (arrgIdx - 1);
+				if (arrgPrevIdx < 0) {
+					arrgPrevIdx = names.size() - 1;
+				}
 				var prevName = arrangement.get(arrgPrevIdx);
 				int prevIdx = names.indexOf(prevName);
 
-
-				int arrgNextIdx = (arrgIdx+1)%names.size();
+				int arrgNextIdx = (arrgIdx + 1) % names.size();
 				var nextName = arrangement.get(arrgNextIdx);
 				int nextIdx = names.indexOf(nextName);
 
+				int idx = names.indexOf(name);
 				int prevScore = neighborWeights[idx][prevIdx];
 				int nextScore = neighborWeights[idx][nextIdx];
 
@@ -70,24 +68,48 @@ public class Day13Runner {
 				lowestScore = score;
 			}
 		}
-
 		return lowestScore;
 	}
 
+	private static List<List<String>> createArrangements(List<String> names) {
+		List<List<String>> arrangements = new ArrayList<>();
+		List<String> remaining = new ArrayList<>(names.subList(1, names.size()));
+		generateArrangements(remaining, 0, arrangements, names.getFirst());
+		return arrangements;
+	}
 
-	static void generate(List<String> names, int index, List<List<String>> arrangements, String firstName){
+	private static int[][] createNeighborWeights(String input, List<String> names) throws Exception {
+		int[][] neighborWeights = new int[names.size()][names.size()];
+
+		for (var line : input.lines().toList()) {
+			Matcher m = PAT.matcher(line);
+			if (!m.find()) {
+				throw new Exception("REGEX didnt match!");
+			}
+
+			String sourceName = m.group(1);
+			int mul = m.group(2).equals("gain") ? 1 : -1;
+			int amount = Integer.parseInt(m.group(3));
+			String targetName = m.group(4);
+
+			neighborWeights[names.indexOf(sourceName)][names.indexOf(targetName)] = amount * mul;
+		}
+		return neighborWeights;
+	}
+
+	static void generateArrangements(List<String> names, int index, List<List<String>> arrangements, String firstName) {
 		if (index == names.size()) {
 			List<String> arrangement = new ArrayList<>();
-            arrangement.add(firstName);
-            arrangement.addAll(names);
+			arrangement.add(firstName);
+			arrangement.addAll(names);
 			arrangements.add(arrangement);
 			return;
 		}
 
-		for (int i=0; i< names.size(); i++) {
+		for (int i = 0; i < names.size(); i++) {
 			Collections.swap(names, index, i);
 
-			generate(names, index+1, arrangements, firstName);
+			generateArrangements(names, index + 1, arrangements, firstName);
 			Collections.swap(names, index, i);
 		}
 
@@ -97,8 +119,8 @@ public class Day13Runner {
 		var lines = input.lines().toList();
 
 		ArrayList<String> names = new ArrayList<>();
-		for(String line: lines) {
-			var name = line.split( " ")[0];
+		for (String line : lines) {
+			var name = line.split(" ")[0];
 			if (!names.contains(name)) {
 				names.add(name);
 			}
