@@ -4,7 +4,9 @@ import ca.terrylockett.aoccommon.input.PuzzleInput;
 import kotlin.streams.jdk8.StreamsKt;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -21,7 +23,7 @@ public class Day14Runner {
 		String input = PuzzleInput.getInput(INPUT_FILE_NAME).orElseThrow();
 
 		System.out.println("2015 day14 part1: " + part1(input, TOTAL_TIME));
-		//System.out.println("2015 day14 part2: " + part2(input));
+		System.out.println("2015 day14 part2: " + part2(input, TOTAL_TIME));
 	}
 	
 	static int part1(String input, int time){
@@ -52,6 +54,34 @@ public class Day14Runner {
 		return longestDistance;
 	}
 	
+	
+	static int part2(String input, int time) {
+		List<Deer> deers = Day14Runner.parseInput(input);
+		Map<String, Integer> scores = new HashMap<>();
+		for (Deer deer : deers) {
+			scores.put(deer.name, 0);
+		}
+		
+		int currentLead = 0;
+		
+		for (int i=0; i< time; i++){
+			for (Deer deer : deers) {
+				int pos = deer.tick(i);
+				if (pos > currentLead) {
+					currentLead = pos;
+				}
+			}
+			
+			//check who is winning and update score
+			for (Deer deer : deers) {
+				if (deer.currentPosition == currentLead) {
+					scores.put(deer.name, scores.get(deer.name) + 1);
+				}
+			}
+		}
+		return scores.values().stream().max(Integer::compareTo).orElseThrow();
+	}
+	
 	static List<Deer> parseInput(String input) {
 		List<String> lines = input.lines().collect(Collectors.toList());
 		
@@ -78,11 +108,25 @@ public class Day14Runner {
 		final int movingTime;
 		final int restTime;
 		
+		private int currentPosition = 0;
+		private final int totalIntervalTime;
+		
 		Deer(String name, int speed, int movingTime, int restTime) {
 			this.name = name;
 			this.speed = speed;
 			this.movingTime = movingTime;
 			this.restTime = restTime;
+			
+			this.totalIntervalTime = movingTime + restTime;
+		}
+		
+		int tick(int time){
+			time = time % totalIntervalTime;
+			if (time <movingTime) {
+				currentPosition += speed;
+			}
+			
+			return currentPosition;
 		}
 	}
 }
