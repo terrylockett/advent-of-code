@@ -14,7 +14,7 @@ public class Day15Runner {
 		String input = PuzzleInput.getInput(INPUT_FILE_NAME).orElseThrow();
 
 		System.out.println("2015 day15 part1: " + part1(input));
-		// System.out.println("2015 day15 part2: " + part2(input));
+		System.out.println("2015 day15 part2: " + part2(input));
 	}
 
 	static int part1(String input) {
@@ -22,6 +22,13 @@ public class Day15Runner {
 		List<int[]> ingredientVectors = createVectors(ingredients.size(), 100);
 
 		return getMaxScore(ingredientVectors, ingredients);
+	}
+
+	static int part2(String input) {
+		List<Ingredient> ingredients = createIngredients(input);
+		List<int[]> ingredientVectors = createVectors(ingredients.size(), 100);
+
+		return getMaxScore(ingredientVectors, ingredients, 500);
 	}
 
 	private static List<Ingredient> createIngredients(String input) {
@@ -44,30 +51,33 @@ public class Day15Runner {
 	}
 
 	private static int getMaxScore(List<int[]> vecs, List<Ingredient> ingredients) {
+		return getMaxScore(vecs, ingredients, 0);
+	}
+
+	/**
+	 * calorieTarget of 0 ignore calorie check
+	 */
+	private static int getMaxScore(List<int[]> vecs, List<Ingredient> ingredients, int calorieTarget) {
 		int maxScore = 0;
 
 		for (var v : vecs) {
-
-			int cap = 0, dur = 0, fla = 0, tex = 0;
+			int cap = 0, dur = 0, fla = 0, tex = 0, cal = 0;
 			for (int i = 0; i < ingredients.size(); i++) {
 				cap += ingredients.get(i).capacity * v[i];
 				dur += ingredients.get(i).durability * v[i];
 				fla += ingredients.get(i).flavor * v[i];
 				tex += ingredients.get(i).texture * v[i];
+				cal += ingredients.get(i).calories * v[i];
 			}
 
-			if (cap < 0) {
-				cap = 0;
+			if (cap <= 0 || dur <= 0 || fla <= 0 || tex <= 0) {
+				continue;
 			}
-			if (dur < 0) {
-				dur = 0;
+
+			if (calorieTarget > 0 && cal != calorieTarget) {
+				continue;
 			}
-			if (fla < 0) {
-				fla = 0;
-			}
-			if (tex < 0) {
-				tex = 0;
-			}
+
 			int score = cap * dur * fla * tex;
 			if (score > maxScore) {
 				maxScore = score;
