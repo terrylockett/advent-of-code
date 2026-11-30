@@ -29,6 +29,11 @@ class TestDay09 {
 	}
 
 	@Test
+	void testDay09part2() {
+		assertEquals(982, Day09Runner.part2(testInput));
+	}
+
+	@Test
 	void testParseCitiesMap() {
 		Map<String, Integer> actual = Day09Runner.parseCitiesMap(testInput);
 		assertEquals(EXPECTED_MAP, actual);

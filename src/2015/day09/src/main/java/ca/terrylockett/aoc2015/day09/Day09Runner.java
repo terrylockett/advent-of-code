@@ -19,7 +19,7 @@ public class Day09Runner {
 		String input = PuzzleInput.getInput(INPUT_FILE_NAME).orElseThrow();
 
 		System.out.println("2015 day09 part1: " + part1(input));
-		// System.out.println("2015 day09 part2: " + part2(input));
+		System.out.println("2015 day09 part2: " + part2(input));
 	}
 
 	static int part1(String input) {
@@ -33,6 +33,29 @@ public class Day09Runner {
 		}
 
         return shortestDistance(1, 0, distanceMatrix, distanceCache);
+	}
+
+	static int part2(String input) {
+		int[][] distanceMatrix = parseInput(input);
+
+		int citiesCount = distanceMatrix.length;
+		int[][] distanceCache = new int[1 << citiesCount][citiesCount];
+
+		for (int[] row : distanceCache) {
+			Arrays.fill(row, -1);
+		}
+
+		// var answer = longestDistance(1, 0, distanceMatrix, distanceCache);
+		int answer = Integer.MIN_VALUE;
+
+		for (int city = 0; city < citiesCount; city++) {
+			int result = longestDistance(1 << city, city, distanceMatrix, distanceCache);
+
+			answer = Math.max(answer, result);
+		}
+
+		return answer;
+
 	}
 
 	public static int shortestDistance(int mask, int pos, int[][] DistanceMatrix, int[][] distanceCache) {
@@ -54,6 +77,32 @@ public class Day09Runner {
 				int newMask = mask | (1 << city);
 				int cost = DistanceMatrix[pos][city] + shortestDistance(newMask, city, DistanceMatrix, distanceCache);
 				answer = Math.min(answer, cost);
+			}
+		}
+
+		distanceCache[mask][pos] = answer;
+		return answer;
+	}
+
+	public static int longestDistance(int mask, int pos, int[][] DistanceMatrix, int[][] distanceCache) {
+		int citiesCount = DistanceMatrix.length;
+
+		if (mask == (1 << citiesCount) - 1) {
+			return 0;
+		}
+
+		if (distanceCache[mask][pos] != -1) {
+			return distanceCache[mask][pos];
+		}
+
+		int answer = -100;
+
+		for (int city = 0; city < citiesCount; city++) {
+
+			if ((mask & (1 << city)) == 0) {
+				int newMask = mask | (1 << city);
+				int cost = DistanceMatrix[pos][city] + longestDistance(newMask, city, DistanceMatrix, distanceCache);
+				answer = Math.max(answer, cost);
 			}
 		}
 
@@ -121,19 +170,7 @@ public class Day09Runner {
 			distanceMatrix[targetIndex][sourceIndex] = distance;
 		}
 
-		// for (var ent: citiesMap.entrySet()) {
-		// System.out.println(""+ent.getValue() + ": "+ ent.getKey());
-		// }
-		// for (int i=0; i<distanceMatrix.length; i++) {
-		// for (int k=0; k<distanceMatrix.length; k++) {
-		// System.out.print(distanceMatrix[i][k] +", ");
-		// }
-		// System.out.println();
-		// }
-		/*
-		 * int[][] distance = { {0, 10, 15, 20}, {10, 0, 35, 25}, {15, 35, 0, 30}, {20,
-		 * 25, 30, 0} };
-		 */
+
 		return distanceMatrix;
 	}
 }
