@@ -46,6 +46,21 @@ public class Grid {
 		}
 	}
 
+	/**
+	 * Deep copy of grid.
+	 * @param source
+	 */
+	public Grid(Grid source) {
+		this.rowCount = source.rowCount;
+		this.colCount = source.colCount;
+		grid = new char[rowCount][colCount];
+		for (int row = 0; row < rowCount; row++) {
+			for (int col = 0; col < colCount; col++) {
+				grid[row][col] = source.getCell(row, col);
+			}
+		}
+	}
+
 	public void setCell(int row, int col, char value) {
 		this.grid[row][col] = value;
 	}
@@ -61,6 +76,7 @@ public class Grid {
 	public int getColCount() {
 		return colCount;
 	}
+	
 	
 	public List<Character> getRow(int row){
 		List<Character> chars = new ArrayList<>();
