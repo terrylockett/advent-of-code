@@ -11,12 +11,13 @@ import java.util.stream.Collectors;
 public class Day18Runner {
 
 	static final String INPUT_FILE_NAME = "input.txt";
+	public static final int ITERATIONS = 100;
 
 	public static void main(String[] args) {
 		String input = PuzzleInput.getInput(INPUT_FILE_NAME).orElseThrow();
 
-		System.out.println("2015 day18 part1: " + part1(input, 100));
-		// System.out.println("2015 day18 part2: " + part2(input));
+		System.out.println("2015 day18 part1: " + part1(input, ITERATIONS));
+		System.out.println("2015 day18 part2: " + part2(input, ITERATIONS));
 	}
 
 	static int part1(String input, int iterations) {
@@ -48,6 +49,55 @@ public class Day18Runner {
 		return enabledLights(grid);
 	}
 
+	static int part2(String input, int iterations) {
+		Grid grid = createGrid(input);
+		grid.setCell(0, 0, '#');
+		grid.setCell(0, grid.getColCount()-1, '#');
+		grid.setCell(grid.getRowCount()-1, grid.getColCount()-1, '#');
+		grid.setCell(grid.getRowCount()-1, 0, '#');
+		
+
+		for (int i = 0; i < iterations; i++) {
+			Grid clone = new Grid(grid);
+			var itr = grid.cellIterator();
+			while (itr.hasNext()) {
+				var cell = itr.next();
+				if (isCornerCell(grid, cell)) {
+					continue;
+				}
+				int enabled = enabledNeighborCount(grid, cell);
+				if (cell.value == '.') {
+					if (enabled == 3) {
+						clone.setCell(cell.row, cell.col, '#');
+					}
+				} else {
+					if (!new Range(2, 3).containsInclusive(enabled)) {
+						clone.setCell(cell.row, cell.col, '.');
+					}
+				}
+			}
+			grid = clone;
+		}
+
+		return enabledLights(grid);
+	}
+
+	static boolean isCornerCell(Grid grid, Grid.Cell cell) {
+		if (cell.row == 0 && cell.col == 0) {
+			return true;
+		}
+		if (cell.row == grid.getRowCount()-1 && cell.col == grid.getColCount()-1) {
+			return true;
+		}
+		if (cell.row == 0 && cell.col == grid.getColCount()-1) {
+			return true;
+		}
+		if (cell.row == grid.getRowCount()-1 && cell.col == 0) {
+			return true;
+		}
+		return false;
+	}
+	
 	@NotNull
 	private static Grid createGrid(String input) {
 		List<String> lines = input.lines().collect(Collectors.toList());
