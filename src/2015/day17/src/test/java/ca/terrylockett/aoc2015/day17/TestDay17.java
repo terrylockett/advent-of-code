@@ -21,4 +21,9 @@ class TestDay17 {
 	void testDay17part1() {
 		assertEquals(4, Day17Runner.part1(testInput, 25));
 	}
+
+	@Test
+	void testDay17part2() {
+		assertEquals(3, Day17Runner.part2(testInput, 25));
+	}
 }
