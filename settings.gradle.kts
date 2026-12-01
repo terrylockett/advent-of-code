@@ -9,6 +9,7 @@ includeSubprojects("2022")
 includeSubprojects("2023")
 includeSubprojects("2024")
 includeSubprojects("2025")
+includeSubprojects("2026")
 
 fun includeSubprojects(dirName: String) {
     val file = File("$rootDir/src/$dirName")
