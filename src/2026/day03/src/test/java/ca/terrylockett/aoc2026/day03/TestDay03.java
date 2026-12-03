@@ -26,33 +26,32 @@ class TestDay03 {
 		assertEquals(5, Day03Runner.part1(testInput));
 	}
 
+	@Test
+	void testDay03part2() {
+		assertEquals(1, Day03Runner.part2(P2_1_SQUARE));
+		assertEquals(1, Day03Runner.part2(P1_1_SQUARE2));
+		assertEquals(6, Day03Runner.part2(P2_6_square));
+		assertEquals(6, Day03Runner.part2(P2_6_SQUARE2));
+	}
 
-	static final String INPUT_ONE_SQUARE =
-			".....\n" +
-			".....\n" +
-			".##..\n" +
-			".##..\n" +
-			".....\n";
+	//super readable tests... thanks linter.. stupid java 11 with no multiline string.
+	static final String P2_1_SQUARE = "..#..\n" + ".....\n" + "#...#\n" + ".....\n" + "..#..\n";
 
-	static final String INPUT_TWO_SQUARE =
-			"#..#\n" +
-			".##.\n" +
-			".##.\n" +
-			"#..#\n";
+	static final String P1_1_SQUARE2 = "....#..\n" + ".......\n" + "#......\n" + ".......\n" + "......#\n" + ".......\n"
+			+ "..#....\n";
 
-	static final String INPUT_TWO_SQUARE2 =
-			".##..\n" +
-			".##.#\n" +
-			".....\n" +
-			"#.##.\n" +
-			"..##.\n";
-	
-	static final String INPUT_THIRTY_SQUARE = 
-		"#####\n"+
-		"#####\n"+
-		"#####\n"+
-		"#####\n"+
-		"#####\n";
+	static final String P2_6_square = "#..#..#\n" + ".......\n" + ".......\n" + "#..#..#\n" + ".......\n" + ".......\n"
+			+ "#..#..#\n";
 
+	static final String P2_6_SQUARE2 = "..#....\n" + "....#..\n" + ".#....#\n" + "...#...\n" + "#....#.\n" + "..#....\n"
+			+ "....#..\n";
+
+	static final String INPUT_ONE_SQUARE = ".....\n" + ".....\n" + ".##..\n" + ".##..\n" + ".....\n";
+
+	static final String INPUT_TWO_SQUARE = "#..#\n" + ".##.\n" + ".##.\n" + "#..#\n";
+
+	static final String INPUT_TWO_SQUARE2 = ".##..\n" + ".##.#\n" + ".....\n" + "#.##.\n" + "..##.\n";
+
+	static final String INPUT_THIRTY_SQUARE = "#####\n" + "#####\n" + "#####\n" + "#####\n" + "#####\n";
 
 }

@@ -95,6 +95,15 @@ public class Grid {
 			return Optional.empty();
 		}
 	}
+	public Optional<Character> peek(int row, int col) {
+		try {
+			Character value = grid[row][col];
+			return Optional.of(value);
+		} catch (IndexOutOfBoundsException e) {
+			//why do bounds checking when you can just wrap in a try/catch
+			return Optional.empty();
+		}
+	}
 
 	
 	public static class Cell {
@@ -106,6 +115,10 @@ public class Grid {
 			this.row = row;
 			this.col = col;
 			this.value = value;
+		}
+		
+		public Cell(int row, int col) {
+			this(row, col, DEFAULT_CHAR);
 		}
 	}
 
