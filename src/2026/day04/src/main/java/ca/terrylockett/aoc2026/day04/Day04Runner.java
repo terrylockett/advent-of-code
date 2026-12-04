@@ -2,18 +2,21 @@ package ca.terrylockett.aoc2026.day04;
 
 import ca.terrylockett.aoccommon.input.PuzzleInput;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 public class Day04Runner {
 
 	static final String INPUT_FILE_NAME = "input.txt";
+	private static final Pattern TRAILING_WILDCARDS = Pattern.compile("\\?+$");
 
 	public static void main(String[] args) {
 		String input = PuzzleInput.getInput(INPUT_FILE_NAME).orElseThrow();
 
 		System.out.println("2026 day04 part1: " + part1(input));
-		// System.out.println("2026 day04 part2: " + part2(input));
+		System.out.println("2026 day04 part2: " + part2(input));
 	}
 
 	static int part1(String input) {
@@ -27,35 +30,48 @@ public class Day04Runner {
 		return count;
 	}
 
+	static int part2(String input) {
+		String fullBarcode = input.lines()
+				.map(String::trim)
+				.collect(Collectors.joining(""));
+
+		return findSmallestBarcodeCost(fullBarcode);
+	}
+
 	static int findSmallestBarcodeCost(String line) {
 		// remove trailing wildcards (aka ?)
-		String trimmedLine = line.replaceAll("\\?+$", "");
+		String trimmedLine = TRAILING_WILDCARDS.matcher(line).replaceAll("");
 
-		for (int placeValue = 1; placeValue <= line.length(); placeValue++) {
-			if (isPlaceValueValidRepeatPoint(trimmedLine, placeValue)) {
-				return placeValue;
+		for (int windowSize = 1; windowSize <= line.length(); windowSize++) {
+			if (isValidWindowSize(trimmedLine, windowSize)) {
+				return windowSize;
 			}
 		}
 
 		return line.length();
 	}
 
-	static boolean isPlaceValueValidRepeatPoint(String line, int placeValue) {
-		for (int startIdx = 0; startIdx < placeValue; startIdx++) {
+	static boolean isValidWindowSize(String line, int windowSize) {
 
-			Character foundColor = null;
-			for (int i = startIdx; i < line.length(); i += placeValue) {
-				char token = line.charAt(i);
-				if (token == '?') {
+		char[] seenChars = new char[windowSize];
+		Arrays.fill(seenChars, '?');
+
+		for (int windowStart = 0; windowStart < line.length(); windowStart += windowSize) {
+			for (int i = 0; i < windowSize; i++) {
+				int tokenIdx = windowStart + i;
+				char currToken;
+				if (tokenIdx >= line.length() || (currToken = line.charAt(tokenIdx)) == '?') {
 					continue;
 				}
-				if (null != foundColor && token != foundColor) {
-					// Found conflict. move along.
+
+				if (seenChars[i] != '?' && seenChars[i] != currToken) {
+					// hit a conflict. this window size is no good.
 					return false;
 				}
-				foundColor = token;
+				seenChars[i] = currToken;
 			}
 		}
+
 		return true;
 	}
 }
