@@ -23,6 +23,11 @@ class TestDay05 {
 	}
 
 	@Test
+	void testDay05part2() {
+		assertEquals(35332647, Day05Runner.part2(testInput));
+	}
+
+	@Test
 	void testMakeMoveOctal() {
 		assertEquals(173, Day05Runner.makeMove(123, "oct"));
 		assertEquals(255, Day05Runner.makeMove(173, "oct"));

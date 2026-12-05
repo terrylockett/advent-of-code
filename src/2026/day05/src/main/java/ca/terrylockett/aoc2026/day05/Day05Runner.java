@@ -2,10 +2,7 @@ package ca.terrylockett.aoc2026.day05;
 
 import ca.terrylockett.aoccommon.input.PuzzleInput;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -18,7 +15,7 @@ public class Day05Runner {
 		String input = PuzzleInput.getInput(INPUT_FILE_NAME).orElseThrow();
 
 		System.out.println("2026 day05 part1: " + part1(input));
-		// System.out.println("2026 day05 part2: " + part2(input));
+		System.out.println("2026 day05 part2: " + part2(input));
 	}
 
 	static int part1(String input) {
@@ -27,12 +24,23 @@ public class Day05Runner {
 		Set<Integer> reachableNumbers = new HashSet<>();
 		int startingClockValue = 0;
 
-		dfs(1, startingClockValue, instructions, reachableNumbers);
+		dfsPt1(1, startingClockValue, instructions, reachableNumbers);
 
 		return reachableNumbers.stream().mapToInt(Integer::intValue).sum();
 	}
 
-	static void dfs(int depth, int clockValue, List<String> instructions, Set<Integer> reachableNumbers) {
+	static int part2(String input) {
+		List<String> instructions = getInstructions(input);
+
+		Set<Integer> reachableNumbers = new HashSet<>();
+		int startingClockValue = 0;
+
+		dfsPt2(startingClockValue, instructions, reachableNumbers);
+
+		return reachableNumbers.stream().mapToInt(Integer::intValue).sum();
+	}
+
+	static void dfsPt1(int depth, int clockValue, List<String> instructions, Set<Integer> reachableNumbers) {
 		reachableNumbers.add(clockValue);
 		if (depth >= 4) {
 			return;
@@ -40,8 +48,19 @@ public class Day05Runner {
 
 		for (String ins : instructions) {
 			int newClock = makeMove(clockValue, ins);
-			dfs(depth + 1, newClock, instructions, reachableNumbers);
+			dfsPt1(depth + 1, newClock, instructions, reachableNumbers);
+		}
+	}
 
+	static void dfsPt2(int clockValue, List<String> instructions, Set<Integer> reachableNumbers) {
+		if (clockValue > 9999 || reachableNumbers.contains(clockValue)) {
+			return;
+		}
+		reachableNumbers.add(clockValue);
+
+		for (String ins : instructions) {
+			int newClock = makeMove(clockValue, ins);
+			dfsPt2(newClock, instructions, reachableNumbers);
 		}
 	}
 
@@ -79,7 +98,7 @@ public class Day05Runner {
 			newValue = clockValue / div;
 
 		} else {
-			// simple append
+			// append
 			newValue = Integer.parseInt(clockValue + instruction);
 		}
 
