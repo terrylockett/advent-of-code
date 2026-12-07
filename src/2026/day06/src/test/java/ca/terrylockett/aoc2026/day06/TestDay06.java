@@ -21,4 +21,5 @@ class TestDay06 {
 	void testDay06part1() {
 		assertEquals(6, Day06Runner.part1(testInput));
 	}
+
 }
